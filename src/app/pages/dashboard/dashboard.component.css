@@ -1,0 +1,104 @@
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.text-muted {
+  color: rgba(248, 250, 252, 0.6);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  transition: transform var(--transition-normal);
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+}
+
+.stat-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+}
+
+.stat-info h3 {
+  font-size: 0.9rem;
+  color: rgba(248, 250, 252, 0.7);
+  margin-bottom: 0.2rem;
+}
+
+.stat-info .value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--color-light);
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+
+.trend {
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.trend.positive { color: var(--color-accent1); }
+.trend.neutral { color: var(--color-accent2); }
+.trend.negative { color: #ff6b6b; }
+
+.mt-4 {
+  margin-top: 2rem;
+}
+
+.recent-activity h2 {
+  font-size: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-top: 5px;
+}
+
+.activity-details p {
+  margin: 0 0 0.2rem 0;
+  font-size: 0.95rem;
+}
+
+.activity-details strong {
+  color: var(--color-light);
+}
+
+.activity-details .time {
+  font-size: 0.8rem;
+  color: rgba(248, 250, 252, 0.5);
+}
+

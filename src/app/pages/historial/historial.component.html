@@ -1,0 +1,49 @@
+<div class="page-header">
+  <div>
+    <h1>Historial de Actividades</h1>
+    <p class="text-muted">Registro de modificaciones y eventos en el sistema</p>
+  </div>
+  <div class="search-container">
+    <input 
+      type="text" 
+      class="scanner-input" 
+      placeholder="Escanear QR o buscar..." 
+      (keyup)="filtrarHistorial($event)"
+      autofocus
+    >
+  </div>
+</div>
+
+<div class="glass-panel mt-4">
+  <div class="table-responsive">
+    <table class="modern-table">
+      <thead>
+        <tr>
+          <th>Fecha y Hora</th>
+          <th>Usuario</th>
+          <th>Acción</th>
+          <th>Módulo</th>
+          <th>Detalle</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let reg of historialFiltrado">
+          <td class="date-cell">
+            <div>{{ reg.fecha | date:'dd/MM/yyyy' }}</div>
+            <div class="text-muted" style="font-size: 0.85rem">{{ reg.fecha | date:'HH:mm:ss' }}</div>
+          </td>
+          <td>
+            <div class="user-cell">
+              <span class="icon">👤</span> {{ reg.usuario }}
+            </div>
+          </td>
+          <td>
+            <span class="badge" [ngClass]="getBadgeClass(reg.accion)">{{ reg.accion }}</span>
+          </td>
+          <td class="module-cell">{{ reg.modulo }}</td>
+          <td class="detail-cell">{{ reg.descripcion }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

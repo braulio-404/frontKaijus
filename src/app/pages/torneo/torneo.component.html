@@ -1,0 +1,143 @@
+<div class="page-header">
+  <div>
+    <h1>Gestión de Torneos</h1>
+    <p class="text-muted">Calcula el pozo de premios y asigna productos a los ganadores</p>
+  </div>
+  <a routerLink="/ventas/historial" class="btn btn-outline">Ver Historial</a>
+</div>
+
+<!-- Alerta de éxito -->
+<div *ngIf="showSuccessAlert" class="alert-success" style="background: rgba(16, 185, 129, 0.2); color: #10b981; padding: 1rem; border-radius: 8px; margin-top: 1rem; border: 1px solid rgba(16, 185, 129, 0.4);">
+  ✅ ¡Premios registrados exitosamente en el historial de ventas!
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem;">
+  
+  <!-- Panel de Configuración del Torneo -->
+  <div class="glass-panel">
+    <h3 style="margin-bottom: 1.5rem; color: var(--color-accent2);">Datos del Torneo</h3>
+    
+    <div class="form-group">
+      <label class="form-label">Cantidad de Jugadores</label>
+      <input type="number" class="form-control" [(ngModel)]="cantidadJugadores" min="0" placeholder="Ej: 8">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Costo de Entrada (CLP)</label>
+      <input type="number" class="form-control" [(ngModel)]="costoEntrada" min="0" placeholder="Ej: 5000">
+    </div>
+
+    <div class="stat-card" style="background: rgba(0,0,0,0.2); margin-top: 2rem; border-radius: 12px; border: 1px solid var(--color-accent1);">
+      <div class="stat-icon" style="background: rgba(59, 130, 246, 0.2); color: var(--color-accent1);">🏆</div>
+      <div class="stat-info">
+        <h3 style="color: rgba(255,255,255,0.7);">Pozo Total para Premios</h3>
+        <p class="stat-value" style="color: var(--color-accent2);">{{ pozoTotal | currency:'CLP':'symbol-narrow':'1.0-0' }}</p>
+      </div>
+    </div>
+  </div>
+
+<!-- Panel de Asignación de Premios -->
+  <div class="glass-panel" style="display: flex; flex-direction: column;">
+    <h3 style="margin-bottom: 1.5rem; color: var(--color-accent3);">Asignación de Premios</h3>
+    
+    <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 1rem;">
+      Selecciona premios para cada posición. El valor se restará del Pozo Total.
+    </p>
+
+    <!-- Lista Dinámica de Lugares -->
+    <div style="flex: 1; overflow-y: auto; max-height: 400px; padding-right: 0.5rem; margin-bottom: 1rem;">
+      <div *ngFor="let lugar of lugaresPremiados; let i = index" class="form-group" style="position: relative; background: rgba(0,0,0,0.15); padding: 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 1.5rem;">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <label class="form-label" style="color: #fbbf24; margin-bottom: 0;">
+            Lugar #{{ lugar.posicion }}
+          </label>
+          <button *ngIf="lugaresPremiados.length > 1" class="btn btn-outline" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.3); padding: 0.2rem 0.8rem; font-size: 0.8rem;" (click)="eliminarLugar(i)" title="Eliminar este lugar">
+            Eliminar Puesto
+          </button>
+        </div>
+        
+        <!-- Lista de premios dentro del lugar -->
+        <div *ngFor="let premio of lugar.premios; let j = index" style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+          <!-- Selector de producto -->
+          <select class="form-control" style="flex: 2;" [(ngModel)]="premio.premioId" [disabled]="pozoTotal === 0 || premiosDisponibles.length === 0">
+            <option [ngValue]="null">Selecciona un premio...</option>
+            <option *ngFor="let prod of premiosDisponibles" [ngValue]="prod.id">
+              {{ prod.nombre }} ({{ prod.precioVenta | currency:'CLP':'symbol-narrow':'1.0-0' }}) - Stock: {{ prod.stock }}
+            </option>
+          </select>
+
+          <!-- Cantidad -->
+          <input type="number" class="form-control" style="flex: 1; max-width: 80px;" [(ngModel)]="premio.cantidad" min="1" placeholder="Cant.">
+          
+          <!-- Eliminar producto individual -->
+          <button *ngIf="lugar.premios.length > 1" class="btn btn-outline" style="color: #ef4444; border: none; padding: 0 0.5rem;" (click)="eliminarPremioDelLugar(i, j)" title="Quitar producto">
+            ✖
+          </button>
+        </div>
+
+        <button class="btn btn-outline" style="font-size: 0.8rem; padding: 0.3rem 0.8rem; margin-top: 0.5rem; border-style: dashed; color: var(--color-accent2); border-color: rgba(59, 130, 246, 0.3);" (click)="agregarPremioAlLugar(i)">
+          + Añadir producto a este lugar
+        </button>
+      </div>
+
+      <button class="btn btn-outline" style="width: 100%; border-style: dashed; margin-bottom: 1rem;" (click)="agregarLugar()">
+        + Agregar Nuevo Puesto
+      </button>
+    </div>
+
+    <!-- Balance Financiero -->
+    <div style="background: rgba(0,0,0,0.3); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; border: 1px solid var(--glass-border);">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+        <span class="text-muted">Pozo Total</span>
+        <span>{{ pozoTotal | currency:'CLP':'symbol-narrow':'1.0-0' }}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+        <span class="text-muted">Invertido en Premios</span>
+        <span style="color: #f87171;">-{{ montoAsignado | currency:'CLP':'symbol-narrow':'1.0-0' }}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 0.5rem; font-weight: bold;">
+        <span>Sobrante (Ganancia)</span>
+        <span [style.color]="pozoRestante < 0 ? '#ef4444' : 'var(--color-accent2)'">
+          {{ pozoRestante | currency:'CLP':'symbol-narrow':'1.0-0' }}
+        </span>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem;" 
+            [disabled]="!isFormValid" (click)="registrarPremios()">
+      Distribuir Premios y Registrar
+    </button>
+  </div>
+</div>
+
+<!-- Grilla de Inventario -->
+<div class="glass-panel" style="margin-top: 1.5rem;">
+  <h3 style="margin-bottom: 1rem; color: var(--color-light);">Inventario Disponible</h3>
+  <div class="table-responsive">
+    <table class="modern-table">
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Producto</th>
+          <th>Categoría</th>
+          <th>Precio de Venta</th>
+          <th>Stock Actual</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let prod of productosDisponibles">
+          <td style="font-family: monospace; color: var(--color-accent2);">{{ prod.sku }}</td>
+          <td>{{ prod.nombre }}</td>
+          <td>{{ prod.categoria }}</td>
+          <td style="font-family: monospace; font-size: 1.05rem;">{{ prod.precioVenta | currency:'CLP':'symbol-narrow':'1.0-0' }}</td>
+          <td>
+            <span class="badge" [ngClass]="{'success': prod.stock > 10, 'warning': prod.stock <= 10 && prod.stock > 0, 'danger': prod.stock === 0}" style="display: inline-block; padding: 0.3rem 0.8rem; border-radius: 20px; font-weight: bold; background: rgba(255,255,255,0.1);">
+              {{ prod.stock }} un.
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,82 @@
+<div class="page-header">
+  <div>
+    <h1>Inventario de Productos</h1>
+    <p class="text-muted">Gestiona el catálogo de tu inventario</p>
+  </div>
+  <a routerLink="/productos/new" class="btn btn-primary">+ Nuevo Producto</a>
+</div>
+
+<div class="glass-panel mt-4">
+  <div class="table-controls">
+    <div class="search-box">
+      <input type="text" class="form-control scanner-input" placeholder="Escanear producto o buscar por SKU / nombre..."
+        (keyup)="filtrarProductos($event)" autofocus>
+    </div>
+    <button class="btn btn-outline">Filtrar</button>
+  </div>
+
+  <div class="table-responsive">
+    <table class="modern-table">
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Producto</th>
+          <th>Categoría</th>
+          <th>Stock</th>
+          <th>Unidades vendidas</th>
+          <th>Precio Compra</th>
+          <th>Precio Venta</th>
+          <th>Ganancia</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let prod of productosFiltrados">
+          <td class="sku-cell">{{ prod.sku }}</td>
+          <td class="name-cell">
+            <div class="product-info">
+              <div class="prod-avatar" style="overflow: hidden; padding: 0;">
+                <img *ngIf="prod.imagenBase64" [src]="prod.imagenBase64"
+                  style="width: 100%; height: 100%; object-fit: cover;" alt="{{prod.nombre}}">
+                <span *ngIf="!prod.imagenBase64">{{ prod.nombre.charAt(0) }}</span>
+              </div>
+              <div>
+                <span>{{ prod.nombre }}</span>
+                <div class="text-muted" style="font-size: 0.8rem;">{{ prod.descripcion }}</div>
+              </div>
+            </div>
+          </td>
+          <td>{{ prod.categoria }}</td>
+          <td>
+            <span class="badge" [ngClass]="getStockClass(prod.stock)">
+              {{ prod.stock }} un.
+            </span>
+          </td>
+          <td>
+            <span class="badge" [ngClass]="getSalesClass(prod.unidadesVendidas)">
+              {{ prod.unidadesVendidas }} un.
+            </span>
+          </td>
+          <td class="price-cell">{{ prod.precioCompra | currency:'CLP':'symbol-narrow':'1.0-0' }}</td>
+          <td class="price-cell">{{ prod.precioVenta | currency:'CLP':'symbol-narrow':'1.0-0' }}</td>
+          <td class="price-cell" style="color: var(--color-accent3)">{{ (prod.precioVenta - prod.precioCompra) |
+            currency:'CLP':'symbol-narrow':'1.0-0' }}</td>
+          <td>
+            <span class="status-dot" [class.active]="prod.activo"></span>
+            {{ prod.activo ? 'Activo' : 'Inactivo' }}
+          </td>
+          <td class="actions-cell">
+            <a [routerLink]="['/productos/edit', prod.id]" class="btn-icon" title="Editar">✏️</a>
+            <button class="btn-icon delete" title="Eliminar" (click)="confirmDelete(prod.id)">🗑️</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<app-confirm-modal [isOpen]="showDeleteModal" title="Eliminar Producto"
+  message="¿Estás seguro de que deseas eliminar este producto? (Esta acción ocultará el producto del sistema)"
+  confirmText="Eliminar" [isDanger]="true" (confirmed)="executeDelete()"
+  (cancelled)="cancelDelete()"></app-confirm-modal>

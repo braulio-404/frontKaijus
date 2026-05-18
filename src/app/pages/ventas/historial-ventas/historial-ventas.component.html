@@ -1,0 +1,167 @@
+<div class="page-header">
+  <div>
+    <h1>Historial de Ventas</h1>
+    <p class="text-muted">Registro de todas las transacciones realizadas en el POS</p>
+  </div>
+  <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+    <div class="search-box no-print">
+      <input type="date" class="form-control" [value]="filtroFecha" (change)="filtroFecha = $any($event.target).value; filtrarPorFecha()">
+    </div>
+    <button class="btn btn-secondary no-print" (click)="imprimirReporte()">🖨️ Imprimir Reporte</button>
+    <a routerLink="/ventas" class="btn btn-outline no-print">Volver al POS</a>
+  </div>
+</div>
+
+<!-- Contenedor solo visible al imprimir -->
+<div class="print-report-container">
+  <h2>Reporte de Ventas Consolidado</h2>
+  <p>Fecha de Impresión: {{ currentDate | date:'dd/MM/yyyy HH:mm' }}</p>
+  
+  <div style="margin-bottom: 20px; display: flex; justify-content: space-between;">
+    <div><strong>Total Ingresos:</strong> {{ montoTotal | currency:'CLP':'symbol-narrow':'1.0-0' }}</div>
+    <div><strong>Total Costos:</strong> {{ montoCosto | currency:'CLP':'symbol-narrow':'1.0-0' }}</div>
+    <div><strong>Ganancia Neta:</strong> {{ montoGanancia | currency:'CLP':'symbol-narrow':'1.0-0' }}</div>
+  </div>
+
+  <table class="print-table">
+    <thead>
+      <tr>
+        <th>Fecha y Hora</th>
+        <th>Producto</th>
+        <th>Método de Pago</th>
+        <th style="text-align: right;">Cant. Vendida</th>
+        <th style="text-align: right;">Total Recaudado</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let item of reporteItems">
+        <td style="font-family: monospace;">{{ item.fecha | date:'dd/MM/yy HH:mm' }}</td>
+        <td>{{ item.nombre }}</td>
+        <td>{{ item.metodoPago }}</td>
+        <td style="text-align: right;">{{ item.cantidad }} un.</td>
+        <td style="text-align: right;">{{ item.totalVenta | currency:'CLP':'symbol-narrow':'1.0-0' }}</td>
+      </tr>
+      <tr *ngIf="reporteItems.length === 0">
+        <td colspan="5" style="text-align: center;">No hay ventas registradas.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="dashboard-stats mt-4" style="margin-bottom: 1.5rem;">
+  <div class="stat-card glass-panel">
+    <div class="stat-icon" style="background: rgba(14, 165, 233, 0.2); color: var(--color-accent2);">💰</div>
+    <div class="stat-info">
+      <h3>Total Ingresos</h3>
+      <p class="stat-value">{{ montoTotal | currency:'CLP':'symbol-narrow':'1.0-0' }}</p>
+    </div>
+  </div>
+  
+  <div class="stat-card glass-panel">
+    <div class="stat-icon" style="background: rgba(255, 107, 107, 0.2); color: #ff6b6b;">📦</div>
+    <div class="stat-info">
+      <h3>Costo de Productos</h3>
+      <p class="stat-value">{{ montoCosto | currency:'CLP':'symbol-narrow':'1.0-0' }}</p>
+    </div>
+  </div>
+
+  <div class="stat-card glass-panel">
+    <div class="stat-icon" style="background: rgba(99, 102, 241, 0.2); color: var(--color-accent3);">📈</div>
+    <div class="stat-info">
+      <h3>Ganancia Neta</h3>
+      <p class="stat-value" style="color: var(--color-accent3);">{{ montoGanancia | currency:'CLP':'symbol-narrow':'1.0-0' }}</p>
+    </div>
+  </div>
+</div>
+
+<div class="glass-panel">
+  <div class="table-responsive">
+    <table class="modern-table">
+      <thead>
+        <tr>
+          <th>ID Venta</th>
+          <th>Fecha y Hora</th>
+          <th>Método de Pago</th>
+          <th>Cant. Items</th>
+          <th>Costo (Base)</th>
+          <th>Monto Cobrado</th>
+          <th>Ganancia</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let venta of ventas">
+          <td class="id-cell">#V-{{ venta.id | number:'3.0' }}</td>
+          <td class="date-cell">
+            <div>{{ venta.fecha | date:'dd/MM/yyyy' }}</div>
+            <div class="text-muted" style="font-size: 0.85rem">{{ venta.fecha | date:'HH:mm:ss' }}</div>
+          </td>
+          <td>
+            <div class="payment-badge">
+              <span>{{ getMetodoIcon(venta.metodoPago) }}</span>
+              {{ venta.metodoPago }}
+            </div>
+          </td>
+          <td>{{ venta.items.length }} producto(s)</td>
+          <td class="price-cell text-muted">{{ venta.totalCosto | currency:'CLP':'symbol-narrow':'1.0-0' }}</td>
+          <td class="price-cell" style="color: var(--color-accent2); font-weight: bold;">{{ venta.totalVenta | currency:'CLP':'symbol-narrow':'1.0-0' }}</td>
+          <td class="price-cell" style="color: var(--color-accent3); font-weight: bold;">+{{ venta.ganancia | currency:'CLP':'symbol-narrow':'1.0-0' }}</td>
+          <td>
+            <button class="btn btn-outline" style="padding: 0.3rem 0.8rem; font-size: 0.8rem;" (click)="verDetalle(venta)">Ver Detalle</button>
+          </td>
+        </tr>
+        
+        <tr *ngIf="ventas.length === 0">
+          <td colspan="8" class="text-center" style="padding: 2rem; color: rgba(255,255,255,0.5);">
+            No hay ventas registradas aún.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Detalle Venta -->
+<div class="modal-backdrop" *ngIf="showModalDetalle && ventaSeleccionada">
+  <div class="modal-card glass-panel" style="max-width: 600px; width: 90%;">
+    <div class="modal-header">
+      <h3>Detalle de Venta #V-{{ ventaSeleccionada.id | number:'3.0' }}</h3>
+      <button class="close-btn" (click)="cerrarDetalle()">×</button>
+    </div>
+    <div class="modal-body" style="padding: 0;">
+      <div style="padding: 1.5rem; background: rgba(0,0,0,0.2); border-bottom: 1px solid var(--glass-border);">
+        <p style="margin-bottom: 0.5rem;"><strong>Fecha:</strong> {{ ventaSeleccionada.fecha | date:'dd/MM/yyyy HH:mm:ss' }}</p>
+        <p><strong>Método de Pago:</strong> {{ ventaSeleccionada.metodoPago }}</p>
+      </div>
+      <div style="max-height: 300px; overflow-y: auto;">
+        <table class="modern-table" style="margin: 0; width: 100%;">
+          <thead style="background: rgba(0,0,0,0.3);">
+            <tr>
+              <th style="padding: 0.8rem 1.5rem;">SKU</th>
+              <th style="padding: 0.8rem 1.5rem;">Producto</th>
+              <th style="padding: 0.8rem 1.5rem; text-align: right;">Cant.</th>
+              <th style="padding: 0.8rem 1.5rem; text-align: right;">Precio Venta</th>
+              <th style="padding: 0.8rem 1.5rem; text-align: right;">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of ventaSeleccionada.items">
+              <td style="padding: 0.8rem 1.5rem; font-family: monospace; color: var(--color-accent2);">{{ item.sku }}</td>
+              <td style="padding: 0.8rem 1.5rem;">{{ item.nombre }}</td>
+              <td style="padding: 0.8rem 1.5rem; text-align: right;">{{ item.cantidad }}</td>
+              <td style="padding: 0.8rem 1.5rem; text-align: right;">{{ item.precioVenta | currency:'CLP':'symbol-narrow':'1.0-0' }}</td>
+              <td style="padding: 0.8rem 1.5rem; text-align: right; font-weight: bold; color: var(--color-accent3);">{{ (item.precioVenta * item.cantidad) | currency:'CLP':'symbol-narrow':'1.0-0' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer" style="display: flex; justify-content: flex-end; padding: 1.5rem; border-top: 1px solid var(--glass-border);">
+      <div style="text-align: right;">
+        <p style="font-size: 0.9rem; color: rgba(248, 250, 252, 0.6); margin-bottom: 0.3rem;">Total Cobrado</p>
+        <h3 style="font-size: 1.5rem; color: var(--color-accent3);">{{ ventaSeleccionada.totalVenta | currency:'CLP':'symbol-narrow':'1.0-0' }}</h3>
+      </div>
+    </div>
+  </div>
+</div>
+

@@ -1,0 +1,100 @@
+<div class="page-header">
+  <div>
+    <h1>Punto de Venta (POS)</h1>
+    <p class="text-muted">Genera ventas rápidas y calcula el total a cobrar</p>
+  </div>
+  <a routerLink="/ventas/historial" class="btn btn-outline">Ver Historial de Ventas</a>
+</div>
+
+<div class="pos-layout mt-4">
+  <!-- Left Side: Product Search and List -->
+  <div class="pos-products glass-panel">
+    <div class="search-header">
+      <div class="search-bar">
+        <span class="icon">🔍</span>
+        <input type="text" class="form-control" placeholder="Buscar producto por nombre o SKU..." [(ngModel)]="searchTerm" (input)="filterProducts()">
+      </div>
+      <a routerLink="/productos/new" class="btn btn-outline" title="Si el producto no existe, regístralo aquí">+ Crear Producto</a>
+    </div>
+
+    <div class="products-grid mt-4">
+      <div class="product-card" *ngFor="let prod of filteredProductos" (click)="addToCart(prod)">
+        <div class="prod-img" style="height: 120px; background: rgba(0,0,0,0.2); border-radius: 6px; margin-bottom: 0.8rem; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+          <img *ngIf="prod.imagenBase64" [src]="prod.imagenBase64" style="width: 100%; height: 100%; object-fit: cover;" alt="{{prod.nombre}}">
+          <span *ngIf="!prod.imagenBase64" style="font-size: 2rem; opacity: 0.3;">📷</span>
+        </div>
+        <div class="prod-cat text-muted">{{ prod.categoria }}</div>
+        <div class="prod-name">{{ prod.nombre }}</div>
+        <div class="prod-price">{{ prod.precioVenta | currency:'CLP':'symbol-narrow':'1.0-0' }}</div>
+        <div class="prod-stock" [class.low-stock]="prod.stock < 5">Stock: {{ prod.stock }}</div>
+      </div>
+      
+      <div *ngIf="filteredProductos.length === 0" class="no-results text-muted">
+        No se encontraron productos con "{{ searchTerm }}". <br>
+        <a routerLink="/productos/new" class="text-accent">Haz clic aquí para crearlo.</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Side: Shopping Cart -->
+  <div class="pos-cart glass-panel">
+    <h3>Detalle de Venta</h3>
+    <div class="divider"></div>
+
+    <div class="cart-items">
+      <div class="cart-item" *ngFor="let item of cart">
+        <div class="item-info">
+          <div class="item-name">{{ item.producto.nombre }}</div>
+          <div class="item-price">{{ item.producto.precioVenta | currency:'CLP':'symbol-narrow':'1.0-0' }}</div>
+        </div>
+        <div class="item-controls">
+          <button class="btn-qty" (click)="decreaseQty(item)">-</button>
+          <span class="qty">{{ item.cantidad }}</span>
+          <button class="btn-qty" (click)="increaseQty(item)">+</button>
+        </div>
+        <div class="item-total">
+          {{ (item.producto.precioVenta * item.cantidad) | currency:'CLP':'symbol-narrow':'1.0-0' }}
+        </div>
+        <button class="btn-remove" (click)="removeFromCart(item)">×</button>
+      </div>
+
+      <div *ngIf="cart.length === 0" class="empty-cart text-muted">
+        No hay productos en la venta actual.<br>
+        Selecciona productos del catálogo.
+      </div>
+    </div>
+
+    <div class="cart-summary">
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <span>{{ total | currency:'CLP':'symbol-narrow':'1.0-0' }}</span>
+      </div>
+      <div class="summary-row total">
+        <span>Total a Cobrar</span>
+        <span>{{ total | currency:'CLP':'symbol-narrow':'1.0-0' }}</span>
+      </div>
+
+      <div class="payment-method mt-4" *ngIf="cart.length > 0">
+        <label class="form-label" style="font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">Método de Pago</label>
+        <select class="form-control" [(ngModel)]="metodoPago">
+          <option value="Efectivo">💵 Efectivo</option>
+          <option value="Transferencia">🏦 Transferencia</option>
+          <option value="Tarjeta">💳 Tarjeta (Débito/Crédito)</option>
+        </select>
+      </div>
+
+      <button class="btn btn-primary full-width mt-4" [disabled]="cart.length === 0" (click)="checkout()">Confirmar Venta</button>
+    </div>
+  </div>
+</div>
+
+<app-confirm-modal
+  [isOpen]="showSuccessModal"
+  title="Venta Finalizada"
+  [message]="successMessage"
+  confirmText="Aceptar"
+  [showCancel]="false"
+  [isDanger]="false"
+  (confirmed)="closeSuccessModal()"
+  (cancelled)="closeSuccessModal()"
+></app-confirm-modal>

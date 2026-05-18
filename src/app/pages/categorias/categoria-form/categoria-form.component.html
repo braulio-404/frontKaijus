@@ -1,0 +1,50 @@
+<div class="page-header">
+  <div>
+    <h1>{{ isEdit ? 'Editar Categoría' : 'Nueva Categoría' }}</h1>
+    <p class="text-muted">{{ isEdit ? 'Modifica los detalles de la categoría' : 'Crea una nueva clasificación para tus productos' }}</p>
+  </div>
+  <a routerLink="/categorias" class="btn btn-outline">Volver al Listado</a>
+</div>
+
+<div class="form-container glass-panel mt-4">
+  <form>
+    <div class="form-row">
+      <div class="form-group full-width">
+        <label class="form-label">Nombre de la Categoría</label>
+        <input type="text" class="form-control" placeholder="Ej. Pokémon TCG, Accesorios, etc.">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group full-width">
+        <label class="form-label">Descripción</label>
+        <textarea class="form-control" rows="3" placeholder="Ingresa una breve descripción..."></textarea>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group checkbox-group">
+        <label class="checkbox-container">
+          <input type="checkbox" checked>
+          <span class="checkmark"></span>
+          Categoría Activa
+        </label>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-primary" (click)="saveChanges()">{{ isEdit ? 'Guardar Cambios' : 'Crear Categoría' }}</button>
+      <button type="button" routerLink="/categorias" class="btn btn-outline">Cancelar</button>
+    </div>
+  </form>
+</div>
+
+<app-confirm-modal
+  [isOpen]="showConfirmModal"
+  title="Confirmar Edición"
+  message="¿Estás seguro de que deseas guardar los cambios realizados en esta categoría?"
+  confirmText="Guardar"
+  [isDanger]="false"
+  (confirmed)="executeSave()"
+  (cancelled)="cancelSave()"
+></app-confirm-modal>

@@ -1,0 +1,65 @@
+<div class="layout-container">
+  <aside class="sidebar glass-panel">
+    <div class="sidebar-header">
+      <div class="logo-icon">KC</div>
+      <h2>Control</h2>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">
+        <span class="icon">📊</span>
+        <span class="text">Dashboard</span>
+      </a>
+      <a routerLink="/ventas" routerLinkActive="active" class="nav-item">
+        <span class="icon">🛒</span>
+        <span class="text">Punto de Venta</span>
+      </a>
+      <a routerLink="/productos" routerLinkActive="active" class="nav-item">
+        <span class="icon">📦</span>
+        <span class="text">Productos</span>
+      </a>
+      <a routerLink="/categorias" routerLinkActive="active" class="nav-item">
+        <span class="icon">🏷️</span>
+        <span class="text">Categorías</span>
+      </a>
+      <a routerLink="/torneos" routerLinkActive="active" class="nav-item">
+        <span class="icon">🏆</span>
+        <span class="text">Torneos</span>
+      </a>
+
+      <div class="divider"></div>
+      <div class="nav-section">Administración</div>
+      <a routerLink="/usuarios" routerLinkActive="active" class="nav-item">
+        <span class="icon">🦖</span>
+        <span class="text">Usuarios</span>
+      </a>
+      <a routerLink="/historial" routerLinkActive="active" class="nav-item">
+        <span class="icon">⏱️</span>
+        <span class="text">Historial</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a routerLink="/login" class="nav-item logout">
+        <span class="icon">🚪</span>
+        <span class="text">Cerrar Sesión</span>
+      </a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar glass-panel">
+      <div class="search-bar">
+        <input type="text" class="form-control" placeholder="Buscar...">
+      </div>
+      <div class="user-profile">
+        <div class="avatar">U</div>
+        <span>Usuario Admin</span>
+      </div>
+    </header>
+
+    <div class="content-area">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>

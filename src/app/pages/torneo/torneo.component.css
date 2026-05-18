@@ -1,0 +1,40 @@
+.page-header { display: flex; justify-content: space-between; align-items: center; }
+.text-muted { color: rgba(248, 250, 252, 0.6); }
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+
+.stat-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+}
+
+.stat-info h3 {
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+
+.stat-value {
+  font-size: 1.8rem;
+  font-weight: bold;
+}
+
+select.form-control option {
+  background: var(--color-primary);
+  color: var(--color-light);
+}
+
+@media (max-width: 768px) {
+  div[style*="display: grid"] {
+    grid-template-columns: 1fr !important;
+  }
+}

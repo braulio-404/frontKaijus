@@ -30,24 +30,15 @@
           <td class="text-muted">{{ cat.descripcion }}</td>
           <td>
             <span class="status-dot" [class.active]="cat.activa"></span>
-            {{ cat.activa ? 'Activa' : 'Inactiva' }}
+            {{ cat.activa ? 'Activa' : 'Inhabilitado' }}
           </td>
           <td class="actions-cell">
-            <a [routerLink]="['/categorias/edit', cat.id]" class="btn-icon" title="Editar">✏️</a>
-            <button class="btn-icon delete" title="Eliminar" (click)="confirmDelete(cat.id)">🗑️</button>
+            <a [routerLink]="['/categorias/edit', cat.id]" class="btn-icon" title="Editar" style="display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.85rem; color: var(--color-light); text-decoration: none;">
+              ✏️ <span>Editar</span>
+            </a>
           </td>
         </tr>
       </tbody>
     </table>
   </div>
 </div>
-
-<app-confirm-modal
-  [isOpen]="showDeleteModal"
-  title="Eliminar Categoría"
-  message="¿Estás seguro de que deseas eliminar esta categoría? (Esta acción ocultará la categoría del sistema)"
-  confirmText="Eliminar"
-  [isDanger]="true"
-  (confirmed)="executeDelete()"
-  (cancelled)="cancelDelete()"
-></app-confirm-modal>

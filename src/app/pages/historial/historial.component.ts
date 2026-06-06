@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HistorialService, RegistroHistorial } from '../../services/historial.service';
 
@@ -14,11 +14,25 @@ export class HistorialComponent implements OnInit {
   historialFiltrado: RegistroHistorial[] = [];
   searchTerm: string = '';
 
-  constructor(private historialService: HistorialService) {}
+  constructor(
+    private historialService: HistorialService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
-    this.historial = this.historialService.getHistorial();
-    this.historialFiltrado = [...this.historial];
+    this.historialService.getHistorial().subscribe({
+      next: (data) => {
+        this.historial = data.map(item => ({
+          ...item,
+          fecha: new Date(item.fecha)
+        }));
+        this.historialFiltrado = [...this.historial];
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Error loading history:', err);
+      }
+    });
   }
 
   filtrarHistorial(event: any): void {

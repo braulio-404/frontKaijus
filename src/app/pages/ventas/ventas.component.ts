@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -22,24 +22,31 @@ export class VentasComponent implements OnInit {
   productos: Producto[] = [];
   filteredProductos: Producto[] = [];
   searchTerm = '';
-  
+
   cart: CartItem[] = [];
   total = 0;
   metodoPago = 'Efectivo';
-  
+
   showSuccessModal = false;
   successMessage = '';
 
   constructor(
     private productosService: ProductosService,
-    private ventasService: VentasService
-  ) {}
+    private ventasService: VentasService,
+    private cdr: ChangeDetectorRef
+  ) { }
 
   ngOnInit() {
     // Only show active products with stock
-    this.productosService.getProductos().subscribe(data => {
-      this.productos = data.filter(p => p.activo && p.stock > 0);
-      this.filteredProductos = [...this.productos];
+    this.productosService.getProductos().subscribe({
+      next: (data) => {
+        this.productos = data.filter(p => p.activo && p.stock > 0);
+        this.filteredProductos = [...this.productos];
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Error loading products for POS:', err);
+      }
     });
   }
 
@@ -49,9 +56,8 @@ export class VentasComponent implements OnInit {
       return;
     }
     const term = this.searchTerm.toLowerCase();
-    this.filteredProductos = this.productos.filter(p => 
-      p.nombre.toLowerCase().includes(term) || 
-      p.sku.toLowerCase().includes(term)
+    this.filteredProductos = this.productos.filter(p =>
+      p.nombre.toLowerCase().includes(term)
     );
   }
 
@@ -94,33 +100,49 @@ export class VentasComponent implements OnInit {
 
   checkout() {
     if (this.cart.length === 0) return;
-    
-    // Preparar items para el historial
+
     const itemsVenta: VentaItem[] = this.cart.map(item => ({
       productoId: item.producto.id,
-      sku: item.producto.sku,
       nombre: item.producto.nombre,
       cantidad: item.cantidad,
       precioVenta: item.producto.precioVenta,
       precioCompra: item.producto.precioCompra
     }));
 
-    // Guardar en el servicio
-    this.ventasService.registrarVenta(this.metodoPago, itemsVenta);
-    
-    // Mostrar modal
-    this.successMessage = `Venta registrada con éxito.\n\nTotal cobrado: $${this.total.toLocaleString('es-CL')} CLP\nMétodo de pago: ${this.metodoPago}`;
-    this.showSuccessModal = true;
-    
-    // Limpiar carrito
-    this.cart = [];
-    this.total = 0;
-    this.metodoPago = 'Efectivo';
-    this.searchTerm = '';
-    this.filterProducts();
+    const totalVenta = this.total;
+    const totalCosto = this.cart.reduce((sum, item) => sum + (item.producto.precioCompra * item.cantidad), 0);
+
+    // Guardamos el carrito local para mostrarlo en el modal antes de limpiar
+    const resumen = this.cart
+      .map(i => `${i.cantidad}x ${i.producto.nombre}`)
+      .join(', ');
+
+    this.ventasService.registrarVenta(this.metodoPago, itemsVenta, totalVenta, totalCosto).subscribe({
+      next: () => {
+        this.successMessage = `Venta registrada con éxito.\n\nTotal cobrado: $${totalVenta.toLocaleString('es-CL')} CLP\nMétodo de pago: ${this.metodoPago}\nProductos: ${resumen}`;
+        this.showSuccessModal = true;
+
+        // Limpiar carrito
+        this.cart = [];
+        this.total = 0;
+        this.metodoPago = 'Efectivo';
+        this.searchTerm = '';
+
+        // Recargar productos para reflejar el nuevo stock
+        this.ngOnInit();
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Error al registrar la venta', err);
+        const msg = err?.error?.message;
+        alert(Array.isArray(msg) ? msg.join('\n') : (msg || 'Error al registrar la venta'));
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   closeSuccessModal() {
     this.showSuccessModal = false;
+    this.cdr.detectChanges();
   }
 }

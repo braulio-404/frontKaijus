@@ -11,21 +11,21 @@
     <div class="form-row">
       <div class="form-group full-width">
         <label class="form-label">Nombre de la Categoría</label>
-        <input type="text" class="form-control" placeholder="Ej. Pokémon TCG, Accesorios, etc.">
+        <input type="text" class="form-control" name="nombre" [(ngModel)]="categoria.nombre" placeholder="Ej. Pokémon TCG, Accesorios, etc.">
       </div>
     </div>
 
     <div class="form-row">
       <div class="form-group full-width">
         <label class="form-label">Descripción</label>
-        <textarea class="form-control" rows="3" placeholder="Ingresa una breve descripción..."></textarea>
+        <textarea class="form-control" rows="3" name="descripcion" [(ngModel)]="categoria.descripcion" placeholder="Ingresa una breve descripción..."></textarea>
       </div>
     </div>
 
     <div class="form-row">
       <div class="form-group checkbox-group">
         <label class="checkbox-container">
-          <input type="checkbox" checked>
+          <input type="checkbox" name="activa" [(ngModel)]="categoria.activa">
           <span class="checkmark"></span>
           Categoría Activa
         </label>

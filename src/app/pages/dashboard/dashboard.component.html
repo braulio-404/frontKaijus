@@ -3,7 +3,7 @@
     <h1>Dashboard</h1>
     <p class="text-muted">Resumen del estado del inventario</p>
   </div>
-  <button class="btn btn-primary">+ Nuevo Reporte</button>
+  <a routerLink="/ventas/historial" class="btn btn-primary">Ver Historial Completo</a>
 </div>
 
 <div class="stats-grid">
@@ -13,8 +13,8 @@
     </div>
     <div class="stat-info">
       <h3>Total Productos</h3>
-      <p class="value">1,248</p>
-      <span class="trend positive">↑ 12% este mes</span>
+      <p class="value">{{ totalProductos }}</p>
+      <span class="trend positive">En catálogo</span>
     </div>
   </div>
 
@@ -24,8 +24,8 @@
     </div>
     <div class="stat-info">
       <h3>Movimientos</h3>
-      <p class="value">342</p>
-      <span class="trend neutral">→ Estable</span>
+      <p class="value">{{ totalMovimientos }}</p>
+      <span class="trend neutral">Registrados</span>
     </div>
   </div>
 
@@ -35,8 +35,10 @@
     </div>
     <div class="stat-info">
       <h3>Bajo Stock</h3>
-      <p class="value">18</p>
-      <span class="trend negative">↓ Requiere atención</span>
+      <p class="value">{{ bajoStockCount }}</p>
+      <span class="trend" [ngClass]="bajoStockCount > 0 ? 'negative' : 'positive'">
+        {{ bajoStockCount > 0 ? '↓ Requiere atención' : '✓ Todo al día' }}
+      </span>
     </div>
   </div>
 </div>
@@ -45,26 +47,16 @@
   <div class="recent-activity glass-panel">
     <h2>Actividad Reciente</h2>
     <div class="activity-list">
-      <div class="activity-item">
-        <div class="dot" style="background: var(--color-accent2)"></div>
+      <div class="activity-item" *ngFor="let reg of actividadesRecientes">
+        <div class="dot" [style.background]="getDotColor(reg.accion)"></div>
         <div class="activity-details">
-          <p>Entrada de stock: <strong>Kaiju G-01</strong></p>
-          <span class="time">Hace 2 horas</span>
+          <p>{{ reg.descripcion }}</p>
+          <span class="time">{{ reg.fecha | date:'dd/MM/yyyy HH:mm:ss' }} - por {{ reg.usuario }}</span>
         </div>
       </div>
-      <div class="activity-item">
-        <div class="dot" style="background: var(--color-accent1)"></div>
-        <div class="activity-details">
-          <p>Actualización de precio: <strong>Armadura MK4</strong></p>
-          <span class="time">Hace 5 horas</span>
-        </div>
-      </div>
-      <div class="activity-item">
-        <div class="dot" style="background: var(--color-accent3)"></div>
-        <div class="activity-details">
-          <p>Alerta de bajo stock: <strong>Módulo de contención</strong></p>
-          <span class="time">Hace 1 día</span>
-        </div>
+      
+      <div *ngIf="actividadesRecientes.length === 0" class="no-activity text-muted" style="padding: 1.5rem 0; text-align: center;">
+        No hay registros de actividad reciente en el sistema.
       </div>
     </div>
   </div>

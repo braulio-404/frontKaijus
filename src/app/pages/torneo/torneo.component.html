@@ -63,12 +63,12 @@
           <select class="form-control" style="flex: 2;" [(ngModel)]="premio.premioId" [disabled]="pozoTotal === 0 || premiosDisponibles.length === 0">
             <option [ngValue]="null">Selecciona un premio...</option>
             <option *ngFor="let prod of premiosDisponibles" [ngValue]="prod.id">
-              {{ prod.nombre }} ({{ prod.precioVenta | currency:'CLP':'symbol-narrow':'1.0-0' }}) - Stock: {{ prod.stock }}
+              {{ prod.nombre }} ({{ prod.precioVenta | currency:'CLP':'symbol-narrow':'1.0-0' }}) - Stock Disp: {{ getStockDisponibleParaPremio(prod.id, premio) }} (Total: {{ prod.stock }})
             </option>
           </select>
 
           <!-- Cantidad -->
-          <input type="number" class="form-control" style="flex: 1; max-width: 80px;" [(ngModel)]="premio.cantidad" min="1" placeholder="Cant.">
+          <input type="number" class="form-control" style="flex: 1; max-width: 80px;" [(ngModel)]="premio.cantidad" min="1" [max]="getMaxStockForPremio(premio.premioId)" (input)="validarCantidad(premio)" (change)="validarCantidad(premio)" placeholder="Cant.">
           
           <!-- Eliminar producto individual -->
           <button *ngIf="lugar.premios.length > 1" class="btn btn-outline" style="color: #ef4444; border: none; padding: 0 0.5rem;" (click)="eliminarPremioDelLugar(i, j)" title="Quitar producto">
@@ -84,6 +84,12 @@
       <button class="btn btn-outline" style="width: 100%; border-style: dashed; margin-bottom: 1rem;" (click)="agregarLugar()">
         + Agregar Nuevo Puesto
       </button>
+    </div>
+
+    <!-- Alerta de excede stock global -->
+    <div *ngIf="excedeStockGlobal" class="alert-danger" style="background: rgba(239, 68, 68, 0.15); color: #f87171; padding: 0.8rem 1rem; border-radius: 8px; margin-bottom: 1rem; border: 1px solid rgba(239, 68, 68, 0.3); font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem;">
+      <span>⚠️</span>
+      <span>La cantidad total asignada supera el stock disponible para algún producto.</span>
     </div>
 
     <!-- Balance Financiero -->
@@ -118,7 +124,6 @@
     <table class="modern-table">
       <thead>
         <tr>
-          <th>SKU</th>
           <th>Producto</th>
           <th>Categoría</th>
           <th>Precio de Venta</th>
@@ -127,7 +132,6 @@
       </thead>
       <tbody>
         <tr *ngFor="let prod of productosDisponibles">
-          <td style="font-family: monospace; color: var(--color-accent2);">{{ prod.sku }}</td>
           <td>{{ prod.nombre }}</td>
           <td>{{ prod.categoria }}</td>
           <td style="font-family: monospace; font-size: 1.05rem;">{{ prod.precioVenta | currency:'CLP':'symbol-narrow':'1.0-0' }}</td>

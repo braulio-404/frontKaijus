@@ -1,4 +1,9 @@
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { environment } from '../../environments/environment';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+
 
 export interface Categoria {
   id: number;
@@ -11,34 +16,27 @@ export interface Categoria {
   providedIn: 'root'
 })
 export class CategoriasService {
-  private mockCategorias: Categoria[] = [
-    { id: 1, nombre: 'Pokémon TCG', descripcion: 'Cartas, sobres y cajas de Pokémon', activa: true },
-    { id: 2, nombre: 'Funko Pop', descripcion: 'Figuras coleccionables', activa: true },
-    { id: 3, nombre: 'Carpetas de Cartas', descripcion: 'Álbumes y folios para protección', activa: true },
-    { id: 4, nombre: 'Accesorios', descripcion: 'Dados, monedas y fundas protectoras', activa: true }
-  ];
+  private http = inject(HttpClient)
+  private apiUrl = `${environment.apiUrl}/categoria`;
+
 
   constructor() { }
 
-  getCategorias(): Categoria[] {
-    return this.mockCategorias.filter(c => c.activa);
+  getCategorias(): Observable<Categoria[]> {
+    return this.http.get<{ ok: boolean, categoria: Categoria[] }>(this.apiUrl)
+      .pipe(map(res => res.categoria));
   }
 
-  getCategoria(id: number): Categoria | undefined {
-    return this.mockCategorias.find(c => c.id === id);
+  getCategoria(id: number): Observable<Categoria> {
+    return this.http.get<{ ok: boolean, categoria: Categoria }>(`${this.apiUrl}/${id}`)
+      .pipe(map(res => res.categoria));
   }
 
-  updateCategoria(id: number, data: Partial<Categoria>): void {
-    const idx = this.mockCategorias.findIndex(c => c.id === id);
-    if (idx !== -1) {
-      this.mockCategorias[idx] = { ...this.mockCategorias[idx], ...data };
-    }
+  postCategoria(data: Partial<Categoria>): Observable<Categoria> {
+    return this.http.post<Categoria>(this.apiUrl, data);
   }
 
-  softDeleteCategoria(id: number): void {
-    const idx = this.mockCategorias.findIndex(c => c.id === id);
-    if (idx !== -1) {
-      this.mockCategorias[idx].activa = false;
-    }
+  updateCategoria(id: number, data: Partial<Categoria>): Observable<any> {
+    return this.http.patch<any>(`${this.apiUrl}/${id}`, data);
   }
 }

@@ -137,7 +137,6 @@
         <table class="modern-table" style="margin: 0; width: 100%;">
           <thead style="background: rgba(0,0,0,0.3);">
             <tr>
-              <th style="padding: 0.8rem 1.5rem;">SKU</th>
               <th style="padding: 0.8rem 1.5rem;">Producto</th>
               <th style="padding: 0.8rem 1.5rem; text-align: right;">Cant.</th>
               <th style="padding: 0.8rem 1.5rem; text-align: right;">Precio Venta</th>
@@ -146,7 +145,6 @@
           </thead>
           <tbody>
             <tr *ngFor="let item of ventaSeleccionada.items">
-              <td style="padding: 0.8rem 1.5rem; font-family: monospace; color: var(--color-accent2);">{{ item.sku }}</td>
               <td style="padding: 0.8rem 1.5rem;">{{ item.nombre }}</td>
               <td style="padding: 0.8rem 1.5rem; text-align: right;">{{ item.cantidad }}</td>
               <td style="padding: 0.8rem 1.5rem; text-align: right;">{{ item.precioVenta | currency:'CLP':'symbol-narrow':'1.0-0' }}</td>

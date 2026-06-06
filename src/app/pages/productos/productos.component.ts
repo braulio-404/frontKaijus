@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ProductosService, Producto } from '../../services/productos.service';
@@ -18,31 +18,39 @@ export class ProductosComponent implements OnInit {
   showDeleteModal = false;
   itemToDelete: number | null = null;
 
-  constructor(private productosService: ProductosService) {}
+  constructor(
+    private productosService: ProductosService,
+    private cdr: ChangeDetectorRef // Para forzar la detección de cambios en la tabla
+  ) { }
 
   ngOnInit(): void {
-    this.loadData();
+    this.getProducts();
   }
 
-  loadData() {
-    this.productosService.getProductos().subscribe(data => {
-      this.productos = data;
-      this.productosFiltrados = [...this.productos];
+  getProducts() {
+    this.productosService.getProductos().subscribe({
+      next: (data) => {
+        this.productos = data;
+        this.productosFiltrados = [...this.productos];
+        this.cdr.detectChanges(); // Forzamos la actualización de la tabla
+      },
+      error: (err) => {
+        console.error('Error al cargar los productos', err);
+      }
     });
   }
 
   filtrarProductos(event: any) {
     const term = event.target.value.toLowerCase();
     this.searchTerm = term;
-    
+
     if (!term) {
       this.productosFiltrados = [...this.productos];
       return;
     }
 
-    this.productosFiltrados = this.productos.filter(prod => 
+    this.productosFiltrados = this.productos.filter(prod =>
       prod.nombre.toLowerCase().includes(term) ||
-      prod.sku.toLowerCase().includes(term) ||
       prod.categoria.toLowerCase().includes(term)
     );
   }
@@ -67,7 +75,7 @@ export class ProductosComponent implements OnInit {
   executeDelete() {
     if (this.itemToDelete !== null) {
       this.productosService.softDeleteProducto(this.itemToDelete).subscribe(() => {
-        this.loadData(); // Refresh list to reflect soft delete
+        this.getProducts(); // Refresh list to reflect soft delete
       });
     }
     this.showDeleteModal = false;

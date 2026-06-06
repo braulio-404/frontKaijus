@@ -10,6 +10,7 @@ export interface Usuario {
   telefono: string;
   email: string;
   username: string;
+  password?: string;
   estado: boolean;
 }
 

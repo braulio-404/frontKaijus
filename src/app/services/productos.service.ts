@@ -5,7 +5,6 @@ import { environment } from '../../environments/environment';
 
 export interface Producto {
   id: number;
-  sku: string;
   nombre: string;
   categoria: string;
   stock: number;

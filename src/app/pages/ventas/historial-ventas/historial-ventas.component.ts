@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { VentasService, Venta } from '../../../services/ventas.service';
@@ -14,7 +14,7 @@ export class HistorialVentasComponent implements OnInit {
   ventasBase: Venta[] = [];
   ventas: Venta[] = [];
   filtroFecha: string = '';
-  
+
   // Resumen global
   montoTotal = 0;
   montoCosto = 0;
@@ -28,12 +28,23 @@ export class HistorialVentasComponent implements OnInit {
   reporteItems: { nombre: string, cantidad: number, totalVenta: number, metodoPago: string, fecha: Date }[] = [];
   currentDate = new Date();
 
-  constructor(private ventasService: VentasService) {}
+  constructor(
+    private ventasService: VentasService,
+    private cdr: ChangeDetectorRef
+  ) { }
 
   ngOnInit() {
-    this.ventasBase = this.ventasService.getHistorialVentas();
     this.filtroFecha = this.formatDateLocal(new Date());
-    this.filtrarPorFecha();
+    this.ventasService.getHistorialVentas().subscribe({
+      next: (ventas) => {
+        this.ventasBase = ventas;
+        this.filtrarPorFecha();
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Error loading sales history:', err);
+      }
+    });
   }
 
   formatDateLocal(date: Date): string {
@@ -52,18 +63,19 @@ export class HistorialVentasComponent implements OnInit {
       });
     }
     this.calcularResumen();
+    this.cdr.detectChanges();
   }
 
   calcularResumen() {
     this.montoTotal = this.ventas.reduce((acc, v) => acc + v.totalVenta, 0);
     this.montoCosto = this.ventas.reduce((acc, v) => acc + v.totalCosto, 0);
     this.montoGanancia = this.ventas.reduce((acc, v) => acc + v.ganancia, 0);
-    
+
     // Generar reporte de items para impresión (separado por transacción)
     const itemsMap = new Map<string, { nombre: string, cantidad: number, totalVenta: number, metodoPago: string, fecha: Date }>();
     this.ventas.forEach(venta => {
       venta.items.forEach(item => {
-        const key = `${item.sku}_${venta.metodoPago}_${venta.fecha.getTime()}`;
+        const key = `${venta.metodoPago}_${venta.fecha.getTime()}_${item.nombre}`;
         if (itemsMap.has(key)) {
           const existente = itemsMap.get(key)!;
           existente.cantidad += item.cantidad;

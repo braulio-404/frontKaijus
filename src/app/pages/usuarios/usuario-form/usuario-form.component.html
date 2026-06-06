@@ -10,37 +10,41 @@
   <form>
     <div class="form-row">
       <div class="form-group half-width">
-        <label class="form-label">Nombre Completo</label>
-        <input type="text" class="form-control" placeholder="Ej. Braulio Herrera">
+        <label class="form-label">Nombre</label>
+        <input type="text" class="form-control" name="nombre" [(ngModel)]="user.nombre" placeholder="Ej. Braulio" required>
       </div>
+      <div class="form-group half-width">
+        <label class="form-label">Apellido</label>
+        <input type="text" class="form-control" name="apellido" [(ngModel)]="user.apellido" placeholder="Ej. Herrera" required>
+      </div>
+    </div>
+
+    <div class="form-row">
       <div class="form-group half-width">
         <label class="form-label">Teléfono</label>
-        <input type="tel" class="form-control" placeholder="Ej. +56 9 1234 5678">
+        <input type="tel" class="form-control" name="telefono" [(ngModel)]="user.telefono" placeholder="Ej. +56 9 1234 5678">
       </div>
-    </div>
-
-    <div class="form-row">
-      <div class="form-group full-width">
+      <div class="form-group half-width">
         <label class="form-label">Correo Electrónico</label>
-        <input type="email" class="form-control" placeholder="usuario@kaijucontrol.com">
+        <input type="email" class="form-control" name="email" [(ngModel)]="user.email" placeholder="usuario@kaijucontrol.com" required>
       </div>
     </div>
 
     <div class="form-row">
       <div class="form-group half-width">
-        <label class="form-label">Nombre de Usuario</label>
-        <input type="text" class="form-control" placeholder="Ej. braulioh">
+        <label class="form-label">Nombre de Usuario (Username)</label>
+        <input type="text" class="form-control" name="username" [(ngModel)]="user.username" placeholder="Ej. braulioh" required>
       </div>
       <div class="form-group half-width">
         <label class="form-label">Contraseña</label>
-        <input type="password" class="form-control" placeholder="******">
+        <input type="password" class="form-control" name="password" [(ngModel)]="user.password" [placeholder]="isEdit ? 'Dejar en blanco para no cambiar' : '******'" [required]="!isEdit">
       </div>
     </div>
 
     <div class="form-row">
       <div class="form-group checkbox-group">
         <label class="checkbox-container">
-          <input type="checkbox" checked>
+          <input type="checkbox" name="estado" [(ngModel)]="user.estado">
           <span class="checkmark"></span>
           Usuario Activo
         </label>

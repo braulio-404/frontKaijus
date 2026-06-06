@@ -40,7 +40,7 @@
     </nav>
 
     <div class="sidebar-footer">
-      <a routerLink="/login" class="nav-item logout">
+      <a href="#" (click)="logout($event)" class="nav-item logout">
         <span class="icon">🚪</span>
         <span class="text">Cerrar Sesión</span>
       </a>
@@ -49,12 +49,9 @@
 
   <main class="main-content">
     <header class="topbar glass-panel">
-      <div class="search-bar">
-        <input type="text" class="form-control" placeholder="Buscar...">
-      </div>
       <div class="user-profile">
-        <div class="avatar">U</div>
-        <span>Usuario Admin</span>
+        <div class="avatar">{{ getUserInitial() }}</div>
+        <span>{{ getUserName() }}</span>
       </div>
     </header>
 

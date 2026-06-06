@@ -165,3 +165,29 @@
   transform: scale(1.1);
 }
 
+@media (max-width: 768px) {
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .page-header h1 {
+    font-size: 1.6rem;
+  }
+
+  .table-controls {
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .search-box {
+    max-width: 100%;
+  }
+
+  .actions-cell {
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+}
+

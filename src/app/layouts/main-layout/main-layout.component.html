@@ -1,54 +1,60 @@
-<div class="layout-container">
-  <aside class="sidebar glass-panel">
+<div class="layout-container" (click)="closeSidebar()">
+  <!-- Backdrop for mobile drawer -->
+  <div class="sidebar-backdrop" [class.show]="sidebarOpen" (click)="closeSidebar()"></div>
+
+  <aside class="sidebar glass-panel" [class.open]="sidebarOpen" (click)="$event.stopPropagation()">
     <div class="sidebar-header">
       <div class="logo-icon">KC</div>
       <h2>Control</h2>
     </div>
 
     <nav class="sidebar-nav">
-      <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">
+      <a routerLink="/dashboard" routerLinkActive="active" (click)="closeSidebar()" class="nav-item">
         <span class="icon">📊</span>
         <span class="text">Dashboard</span>
       </a>
-      <a routerLink="/ventas" routerLinkActive="active" class="nav-item">
+      <a routerLink="/ventas" routerLinkActive="active" (click)="closeSidebar()" class="nav-item">
         <span class="icon">🛒</span>
         <span class="text">Punto de Venta</span>
       </a>
-      <a routerLink="/productos" routerLinkActive="active" class="nav-item">
+      <a routerLink="/productos" routerLinkActive="active" (click)="closeSidebar()" class="nav-item">
         <span class="icon">📦</span>
         <span class="text">Productos</span>
       </a>
-      <a routerLink="/categorias" routerLinkActive="active" class="nav-item">
+      <a routerLink="/categorias" routerLinkActive="active" (click)="closeSidebar()" class="nav-item">
         <span class="icon">🏷️</span>
         <span class="text">Categorías</span>
       </a>
-      <a routerLink="/torneo" routerLinkActive="active" class="nav-item">
+      <a routerLink="/torneo" routerLinkActive="active" (click)="closeSidebar()" class="nav-item">
         <span class="icon">🏆</span>
         <span class="text">Torneos</span>
       </a>
 
       <div class="divider"></div>
       <div class="nav-section">Administración</div>
-      <a routerLink="/usuarios" routerLinkActive="active" class="nav-item">
+      <a routerLink="/usuarios" routerLinkActive="active" (click)="closeSidebar()" class="nav-item">
         <span class="icon">🦖</span>
         <span class="text">Usuarios</span>
       </a>
-      <a routerLink="/historial" routerLinkActive="active" class="nav-item">
+      <a routerLink="/historial" routerLinkActive="active" (click)="closeSidebar()" class="nav-item">
         <span class="icon">⏱️</span>
         <span class="text">Historial</span>
       </a>
     </nav>
 
     <div class="sidebar-footer">
-      <a href="#" (click)="logout($event)" class="nav-item logout">
+      <a href="#" (click)="logout($event); closeSidebar()" class="nav-item logout">
         <span class="icon">🚪</span>
         <span class="text">Cerrar Sesión</span>
       </a>
     </div>
   </aside>
 
-  <main class="main-content">
+  <main class="main-content" (click)="$event.stopPropagation()">
     <header class="topbar glass-panel">
+      <button class="menu-toggle-btn no-print" (click)="toggleSidebar($event)">
+        ☰
+      </button>
       <div class="user-profile">
         <div class="avatar">{{ getUserInitial() }}</div>
         <span>{{ getUserName() }}</span>

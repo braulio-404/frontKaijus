@@ -14,6 +14,17 @@ export class MainLayoutComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
 
+  sidebarOpen = false;
+
+  toggleSidebar(event: Event) {
+    event.stopPropagation();
+    this.sidebarOpen = !this.sidebarOpen;
+  }
+
+  closeSidebar() {
+    this.sidebarOpen = false;
+  }
+
   getUserName(): string {
     const user = this.authService.getUser();
     if (user) {

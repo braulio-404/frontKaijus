@@ -89,8 +89,14 @@ select.form-control option {
 .badge.warning { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
 .badge.danger { background: rgba(239, 68, 68, 0.2); color: #f87171; }
 
+.tournament-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
 @media (max-width: 768px) {
-  div[style*="display: grid"] {
-    grid-template-columns: 1fr !important;
+  .tournament-grid {
+    grid-template-columns: 1fr;
   }
 }

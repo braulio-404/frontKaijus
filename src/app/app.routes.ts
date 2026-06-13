@@ -83,6 +83,11 @@ export const routes: Routes = [
                 title: 'Historial de Ventas'
             },
             {
+                path: 'caja',
+                loadComponent: () => import('./pages/caja/caja.component').then(m => m.CajaComponent),
+                title: 'Control de Caja'
+            },
+            {
                 path: 'torneo',
                 loadComponent: () => import('./pages/torneo/torneo.component').then(m => m.TorneoComponent),
                 title: 'Torneo'

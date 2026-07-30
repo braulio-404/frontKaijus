@@ -222,3 +222,16 @@ a:hover {
     overflow-y: visible !important;
   }
 }
+
+/* Feedback de validación de formularios */
+.form-control.is-invalid {
+  border-color: #ff6b6b !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2) !important;
+}
+
+.invalid-feedback {
+  color: #ff6b6b;
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+  display: block;
+}

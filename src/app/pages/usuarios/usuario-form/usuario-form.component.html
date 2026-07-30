@@ -11,43 +11,50 @@
     <div class="form-row">
       <div class="form-group half-width">
         <label class="form-label">Nombre</label>
-        <input type="text" class="form-control" name="nombre" [(ngModel)]="user.nombre" placeholder="Ej. Braulio" required>
+        <input type="text" class="form-control" name="nombre" [(ngModel)]="user.nombre" placeholder="Ej. Braulio" [class.is-invalid]="errors['nombre']" required>
+        <span class="invalid-feedback" *ngIf="errors['nombre']">{{ errors['nombre'] }}</span>
       </div>
       <div class="form-group half-width">
         <label class="form-label">Apellido</label>
-        <input type="text" class="form-control" name="apellido" [(ngModel)]="user.apellido" placeholder="Ej. Herrera" required>
+        <input type="text" class="form-control" name="apellido" [(ngModel)]="user.apellido" placeholder="Ej. Herrera" [class.is-invalid]="errors['apellido']" required>
+        <span class="invalid-feedback" *ngIf="errors['apellido']">{{ errors['apellido'] }}</span>
       </div>
     </div>
 
     <div class="form-row">
       <div class="form-group half-width">
         <label class="form-label">Teléfono</label>
-        <input type="tel" class="form-control" name="telefono" [(ngModel)]="user.telefono" placeholder="Ej. +56 9 1234 5678">
+        <input type="tel" class="form-control" name="telefono" [(ngModel)]="user.telefono" placeholder="Ej. +56 9 1234 5678" [class.is-invalid]="errors['telefono']">
+        <span class="invalid-feedback" *ngIf="errors['telefono']">{{ errors['telefono'] }}</span>
       </div>
       <div class="form-group half-width">
         <label class="form-label">Correo Electrónico</label>
-        <input type="email" class="form-control" name="email" [(ngModel)]="user.email" placeholder="usuario@kaijucontrol.com" required>
+        <input type="email" class="form-control" name="email" [(ngModel)]="user.email" placeholder="usuario@kaijucontrol.com" [class.is-invalid]="errors['email']" required>
+        <span class="invalid-feedback" *ngIf="errors['email']">{{ errors['email'] }}</span>
       </div>
     </div>
 
     <div class="form-row">
       <div class="form-group half-width">
         <label class="form-label">Nombre de Usuario (Username)</label>
-        <input type="text" class="form-control" name="username" [(ngModel)]="user.username" placeholder="Ej. braulioh" required>
+        <input type="text" class="form-control" name="username" [(ngModel)]="user.username" placeholder="Ej. braulioh" [class.is-invalid]="errors['username']" required>
+        <span class="invalid-feedback" *ngIf="errors['username']">{{ errors['username'] }}</span>
       </div>
       <div class="form-group half-width">
         <label class="form-label">Contraseña</label>
-        <input type="password" class="form-control" name="password" [(ngModel)]="user.password" [placeholder]="isEdit ? 'Dejar en blanco para no cambiar' : '******'" [required]="!isEdit">
+        <input type="password" class="form-control" name="password" [(ngModel)]="user.password" [placeholder]="isEdit ? 'Dejar en blanco para no cambiar' : '******'" [required]="!isEdit" [class.is-invalid]="errors['password']">
+        <span class="invalid-feedback" *ngIf="errors['password']">{{ errors['password'] }}</span>
       </div>
     </div>
 
     <div class="form-row">
       <div class="form-group half-width">
         <label class="form-label">Rol de Usuario</label>
-        <select class="form-control" name="rol" [(ngModel)]="user.rol" required>
+        <select class="form-control" name="rol" [(ngModel)]="user.rol" [class.is-invalid]="errors['rol']" required>
           <option value="superadmin">Superadmin (Editor de Productos y Stock)</option>
           <option value="ventas">Ventas (Creación de Productos y POS)</option>
         </select>
+        <span class="invalid-feedback" *ngIf="errors['rol']">{{ errors['rol'] }}</span>
       </div>
     </div>
 

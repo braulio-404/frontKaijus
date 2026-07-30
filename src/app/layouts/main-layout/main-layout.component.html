@@ -9,39 +9,39 @@
     </div>
 
     <nav class="sidebar-nav">
-      <a routerLink="/dashboard" routerLinkActive="active" (click)="closeSidebar()" class="nav-item">
-        <span class="icon">📊</span>
+      <a [routerLink]="hasActiveCaja ? '/dashboard' : null" [class.disabled-nav-item]="!hasActiveCaja" routerLinkActive="active" (click)="hasActiveCaja ? closeSidebar() : null" class="nav-item">
+        <span class="icon">{{ hasActiveCaja ? '📊' : '🔒' }}</span>
         <span class="text">Dashboard</span>
       </a>
-      <a routerLink="/ventas" routerLinkActive="active" (click)="closeSidebar()" class="nav-item">
-        <span class="icon">🛒</span>
+      <a [routerLink]="hasActiveCaja ? '/ventas' : null" [class.disabled-nav-item]="!hasActiveCaja" routerLinkActive="active" (click)="hasActiveCaja ? closeSidebar() : null" class="nav-item">
+        <span class="icon">{{ hasActiveCaja ? '🛒' : '🔒' }}</span>
         <span class="text">Punto de Venta</span>
       </a>
       <a routerLink="/caja" routerLinkActive="active" (click)="closeSidebar()" class="nav-item">
         <span class="icon">💵</span>
         <span class="text">Caja</span>
       </a>
-      <a routerLink="/productos" routerLinkActive="active" (click)="closeSidebar()" class="nav-item">
-        <span class="icon">📦</span>
+      <a [routerLink]="hasActiveCaja ? '/productos' : null" [class.disabled-nav-item]="!hasActiveCaja" routerLinkActive="active" (click)="hasActiveCaja ? closeSidebar() : null" class="nav-item">
+        <span class="icon">{{ hasActiveCaja ? '📦' : '🔒' }}</span>
         <span class="text">Productos</span>
       </a>
-      <a routerLink="/categorias" routerLinkActive="active" (click)="closeSidebar()" class="nav-item">
-        <span class="icon">🏷️</span>
+      <a [routerLink]="hasActiveCaja ? '/categorias' : null" [class.disabled-nav-item]="!hasActiveCaja" routerLinkActive="active" (click)="hasActiveCaja ? closeSidebar() : null" class="nav-item">
+        <span class="icon">{{ hasActiveCaja ? '🏷️' : '🔒' }}</span>
         <span class="text">Categorías</span>
       </a>
-      <a routerLink="/torneo" routerLinkActive="active" (click)="closeSidebar()" class="nav-item">
-        <span class="icon">🏆</span>
+      <a [routerLink]="hasActiveCaja ? '/torneo' : null" [class.disabled-nav-item]="!hasActiveCaja" routerLinkActive="active" (click)="hasActiveCaja ? closeSidebar() : null" class="nav-item">
+        <span class="icon">{{ hasActiveCaja ? '🏆' : '🔒' }}</span>
         <span class="text">Torneos</span>
       </a>
 
       <div class="divider"></div>
       <div class="nav-section">Administración</div>
-      <a routerLink="/usuarios" routerLinkActive="active" (click)="closeSidebar()" class="nav-item">
-        <span class="icon">🦖</span>
+      <a [routerLink]="hasActiveCaja ? '/usuarios' : null" [class.disabled-nav-item]="!hasActiveCaja" routerLinkActive="active" (click)="hasActiveCaja ? closeSidebar() : null" class="nav-item">
+        <span class="icon">{{ hasActiveCaja ? '🦖' : '🔒' }}</span>
         <span class="text">Usuarios</span>
       </a>
-      <a routerLink="/historial" routerLinkActive="active" (click)="closeSidebar()" class="nav-item">
-        <span class="icon">⏱️</span>
+      <a [routerLink]="hasActiveCaja ? '/historial' : null" [class.disabled-nav-item]="!hasActiveCaja" routerLinkActive="active" (click)="hasActiveCaja ? closeSidebar() : null" class="nav-item">
+        <span class="icon">{{ hasActiveCaja ? '⏱️' : '🔒' }}</span>
         <span class="text">Historial</span>
       </a>
     </nav>

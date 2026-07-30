@@ -3,6 +3,7 @@ import { RouterLink, Router, NavigationEnd } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { UsuariosService, Usuario } from '../../services/usuarios.service';
 import { ConfirmModalComponent } from '../../shared/components/confirm-modal/confirm-modal.component';
+import { AuthService } from '../../services/auth.service';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 
@@ -21,9 +22,14 @@ export class UsuariosComponent implements OnInit, OnDestroy {
 
   constructor(
     private usuariosService: UsuariosService,
+    private authService: AuthService,
     private router: Router,
     private cdr: ChangeDetectorRef
   ) { }
+
+  get isSuperAdmin(): boolean {
+    return this.authService.isSuperAdmin();
+  }
 
   ngOnInit(): void {
     this.loadData();

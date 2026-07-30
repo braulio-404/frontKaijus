@@ -213,4 +213,16 @@
   }
 }
 
+.disabled-nav-item {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.disabled-nav-item:hover {
+  background: transparent !important;
+  color: rgba(248, 250, 252, 0.4) !important;
+  transform: none !important;
+}
+
 

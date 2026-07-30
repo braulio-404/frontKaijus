@@ -14,6 +14,7 @@ export interface Producto {
   imagenBase64?: string;
   unidadesVendidas: number;
   activo: boolean;
+  tempAdjustQty?: number;
 }
 
 @Injectable({
@@ -43,5 +44,9 @@ export class ProductosService {
 
   softDeleteProducto(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
+  adjustStock(id: number, cantidad: number, tipo: 'sumar' | 'restar'): Observable<any> {
+    return this.http.patch<any>(`${this.apiUrl}/${id}/stock`, { cantidad, tipo });
   }
 }

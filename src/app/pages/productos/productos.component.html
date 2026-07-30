@@ -27,6 +27,7 @@
           <th>Precio Venta</th>
           <th>Ganancia</th>
           <th>Estado</th>
+          <th *ngIf="isSuperAdmin">Ajustar Stock</th>
           <th>Acciones</th>
         </tr>
       </thead>
@@ -63,6 +64,13 @@
           <td>
             <span class="status-dot" [class.active]="prod.activo"></span>
             {{ prod.activo ? 'Activo' : 'Inactivo' }}
+          </td>
+          <td *ngIf="isSuperAdmin">
+            <div class="stock-adjust-container" style="display: flex; align-items: center; gap: 0.4rem; justify-content: center;">
+              <input type="number" class="form-control" style="width: 65px; padding: 0.25rem 0.4rem; text-align: center; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); color: #fff; border-radius: 4px; height: 32px;" [(ngModel)]="prod.tempAdjustQty" min="1">
+              <button class="btn btn-outline" style="padding: 0 0.6rem; height: 32px; font-weight: bold; font-size: 1rem; border-color: rgba(14, 165, 233, 0.4); color: #38bdf8;" (click)="adjustStock(prod, 'sumar')" title="Sumar stock">+</button>
+              <button class="btn btn-outline" style="padding: 0 0.6rem; height: 32px; font-weight: bold; font-size: 1rem; border-color: rgba(239, 68, 68, 0.4); color: #ef4444;" (click)="adjustStock(prod, 'restar')" title="Restar stock">-</button>
+            </div>
           </td>
           <td class="actions-cell">
             <a [routerLink]="['/productos/edit', prod.id]" class="btn-icon" title="Editar">✏️</a>

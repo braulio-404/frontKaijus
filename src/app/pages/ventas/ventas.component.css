@@ -205,6 +205,10 @@
     gap: 0.8rem;
   }
 
+  .category-filter {
+    width: 100%;
+  }
+
   .search-header .btn {
     width: 100%;
   }

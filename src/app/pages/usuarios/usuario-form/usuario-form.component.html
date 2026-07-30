@@ -42,6 +42,16 @@
     </div>
 
     <div class="form-row">
+      <div class="form-group half-width">
+        <label class="form-label">Rol de Usuario</label>
+        <select class="form-control" name="rol" [(ngModel)]="user.rol" required>
+          <option value="superadmin">Superadmin (Editor de Productos y Stock)</option>
+          <option value="ventas">Ventas (Creación de Productos y POS)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
       <div class="form-group checkbox-group">
         <label class="checkbox-container">
           <input type="checkbox" name="estado" [(ngModel)]="user.estado">

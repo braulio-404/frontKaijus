@@ -3,7 +3,7 @@
     <h1>Personal y Usuarios</h1>
     <p class="text-muted">Administra los usuarios autorizados en KaijuControl</p>
   </div>
-  <a routerLink="/usuarios/new" class="btn btn-primary">+ Nuevo Usuario</a>
+  <a *ngIf="isSuperAdmin" routerLink="/usuarios/new" class="btn btn-primary">+ Nuevo Usuario</a>
 </div>
 
 <div class="glass-panel mt-4">
@@ -15,8 +15,9 @@
           <th>Nombre</th>
           <th>Usuario</th>
           <th>Contacto</th>
+          <th>Rol</th>
           <th>Estado</th>
-          <th>Acciones</th>
+          <th *ngIf="isSuperAdmin">Acciones</th>
         </tr>
       </thead>
       <tbody>
@@ -34,10 +35,15 @@
             <div class="text-muted" style="font-size: 0.85rem">{{ usr.telefono }}</div>
           </td>
           <td>
+            <span [class]="usr.rol === 'superadmin' ? 'role-badge superadmin' : 'role-badge ventas'">
+              {{ usr.rol === 'superadmin' ? 'Superadmin' : 'Ventas' }}
+            </span>
+          </td>
+          <td>
             <span class="status-dot" [class.active]="usr.estado"></span>
             {{ usr.estado ? 'Activo' : 'Inactivo' }}
           </td>
-          <td class="actions-cell">
+          <td class="actions-cell" *ngIf="isSuperAdmin">
             <a [routerLink]="['/usuarios/edit', usr.id]" class="btn-icon" title="Editar">✏️</a>
             <button class="btn-icon delete" title="Eliminar" (click)="confirmDelete(usr.id)">🗑️</button>
           </td>

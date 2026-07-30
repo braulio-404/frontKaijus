@@ -4,9 +4,17 @@
       <h1>Control de Caja</h1>
       <p class="text-muted">Lleva el control monetario de efectivo y transferencias diarias.</p>
     </div>
-    <button class="btn btn-primary" (click)="openCreateModal()">
+    <button class="btn btn-primary" (click)="openCreateModal()" [disabled]="cajas.length > 0 && isActiveCaja(cajas[0])">
       <span>💵 Apertura de Caja</span>
     </button>
+  </div>
+
+  <!-- Advertencia si no hay caja abierta hoy -->
+  <div *ngIf="cajas.length === 0 || !isActiveCaja(cajas[0])" class="warning-banner" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2); border-radius: 12px; padding: 1.25rem 1.5rem; color: #fbbf24; font-size: 0.95rem; display: flex; align-items: center; gap: 1rem; margin-top: 0.5rem; margin-bottom: 0.5rem; line-height: 1.4;">
+    <span style="font-size: 1.5rem;">⚠️</span>
+    <div>
+      <strong>Apertura de Caja Requerida:</strong> No se registra ningún inicio de caja activo para el día de hoy. Realice la apertura de caja para poder operar el sistema de ventas y habilitar los módulos de navegación.
+    </div>
   </div>
 
   <div class="caja-layout">
@@ -28,7 +36,10 @@
                 [class.selected-row]="selectedCaja && selectedCaja.id === c.id"
                 (click)="selectCaja(c)">
               <td>
-                <div class="date-cell">{{ formatDate(c.fecha) }}</div>
+                <div class="date-cell" style="display: flex; align-items: center; gap: 0.5rem;">
+                  {{ formatDate(c.fecha) }}
+                  <span *ngIf="isClosedCaja(c)" title="Caja Cerrada" style="font-size: 0.8rem; cursor: help;">🔒</span>
+                </div>
               </td>
               <td class="name-cell">{{ c.usuario }}</td>
               <td class="amount-cell">${{ c.montoEfectivo.toLocaleString('es-CL') }}</td>
@@ -45,7 +56,11 @@
     <!-- Panel Derecho: Detalle de la Caja Seleccionada -->
     <div class="glass-panel detail-panel" *ngIf="selectedCaja">
       <div class="detail-header">
-        <h2>Detalle de Caja #{{ selectedCaja.id }}</h2>
+        <div style="display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap;">
+          <h2>Detalle de Caja #{{ selectedCaja.id }}</h2>
+          <span *ngIf="isActiveCaja(selectedCaja)" class="status-badge" style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); color: #34d399; font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 600;">ABIERTA</span>
+          <span *ngIf="isClosedCaja(selectedCaja)" class="status-badge" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #f87171; font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 600;">CERRADA</span>
+        </div>
         <span class="badge">{{ formatDate(selectedCaja.fecha) }}</span>
       </div>
       <p class="text-muted">Registrado por: <strong>{{ selectedCaja.usuario }}</strong></p>
@@ -76,14 +91,22 @@
         </div>
       </div>
 
-      <!-- Botones de Acción (PUT) -->
-      <div class="action-buttons-group">
+      <!-- Botones de Acción si la caja está abierta -->
+      <div class="action-buttons-group" *ngIf="isActiveCaja(selectedCaja)">
         <button class="btn btn-action-add" (click)="openMovementModal('ingreso')">
           <span>➕ Añadir Dinero</span>
         </button>
         <button class="btn btn-action-sub" (click)="openMovementModal('egreso')">
           <span>➖ Bajar Dinero</span>
         </button>
+        <button class="btn btn-action-close" (click)="openCloseCajaModal()" style="grid-column: span 2; background-color: var(--color-accent3) !important; color: #fff !important; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3) !important; border: none; font-weight: 600; padding: 0.9rem;">
+          <span>🔒 Cuadrar y Cerrar Caja</span>
+        </button>
+      </div>
+
+      <!-- Mensaje si la caja está cerrada -->
+      <div *ngIf="isClosedCaja(selectedCaja)" class="closed-caja-banner" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 8px; padding: 1rem; color: #f87171; text-align: center; margin-bottom: 2rem; font-size: 0.95rem; line-height: 1.4;">
+        🔒 Esta caja ha sido cerrada y cuadradas las cuentas. No se admiten más ingresos ni egresos.
       </div>
 
       <!-- Sección de Comentarios / Historial de Movimientos -->
@@ -193,6 +216,64 @@
                   class="btn">
             {{ movement.tipoMovimiento === 'ingreso' ? 'Registrar Ingreso' : 'Registrar Egreso' }}
           </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Cierre y Cuadre de Caja -->
+  <div class="modal-overlay" *ngIf="showCloseModal && selectedCaja">
+    <div class="modal-content glass-panel" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>🔒 Cierre y Cuadre de Caja</h2>
+        <button class="btn-close" (click)="closeCloseModal()">×</button>
+      </div>
+
+      <form (ngSubmit)="onSubmitClose()">
+        <div class="square-info" style="background: rgba(0,0,0,0.2); border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem;">
+          <div style="display: flex; justify-content: space-between;">
+            <span class="text-muted">Efectivo en Sistema:</span>
+            <strong>${{ selectedCaja.montoEfectivo.toLocaleString('es-CL') }} CLP</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span class="text-muted">Transferencias en Sistema:</span>
+            <strong>${{ selectedCaja.montoTransferencia.toLocaleString('es-CL') }} CLP</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--glass-border); padding-top: 0.5rem; margin-top: 0.2rem; font-weight: 600;">
+            <span>Total Esperado:</span>
+            <span>${{ (selectedCaja.montoEfectivo + selectedCaja.montoTransferencia).toLocaleString('es-CL') }} CLP</span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Efectivo Físico ($)</label>
+            <input type="number" class="form-control" name="realEfectivo" [(ngModel)]="closeCajaForm.realEfectivo" required min="0">
+            <span [style.color]="(closeCajaForm.realEfectivo - selectedCaja.montoEfectivo) >= 0 ? '#34d399' : '#f87171'" style="font-size: 0.8rem; margin-top: 0.25rem; font-weight: 500;">
+              Dif: ${{ (closeCajaForm.realEfectivo - selectedCaja.montoEfectivo).toLocaleString('es-CL') }}
+            </span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Transferencias Reales ($)</label>
+            <input type="number" class="form-control" name="realTransferencia" [(ngModel)]="closeCajaForm.realTransferencia" required min="0">
+            <span [style.color]="(closeCajaForm.realTransferencia - selectedCaja.montoTransferencia) >= 0 ? '#34d399' : '#f87171'" style="font-size: 0.8rem; margin-top: 0.25rem; font-weight: 500;">
+              Dif: ${{ (closeCajaForm.realTransferencia - selectedCaja.montoTransferencia).toLocaleString('es-CL') }}
+            </span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Observaciones / Comentarios del Cierre</label>
+          <textarea class="form-control" name="comentario" [(ngModel)]="closeCajaForm.comentario" rows="3" placeholder="Detalla cualquier discrepancia o comentario..."></textarea>
+        </div>
+
+        <div class="error-banner" *ngIf="errorMessage">
+          ⚠️ {{ errorMessage }}
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" (click)="closeCloseModal()">Cancelar</button>
+          <button type="submit" class="btn" style="background-color: var(--color-accent3) !important; color: white !important;">Confirmar y Cerrar Caja</button>
         </div>
       </form>
     </div>

@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../services/auth.service';
+import { CajaService } from '../../../services/caja.service';
 
 @Component({
   selector: 'app-login',
@@ -14,6 +15,7 @@ import { AuthService } from '../../../services/auth.service';
 export class LoginComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
+  private cajaService = inject(CajaService);
 
   usernameOrEmail = '';
   password = '';
@@ -30,7 +32,21 @@ export class LoginComponent {
     this.authService.login(this.usernameOrEmail, this.password).subscribe({
       next: () => {
         this.isLoading = false;
-        this.router.navigate(['/dashboard']);
+        // Validar que se haga el inicio de caja al iniciar sesión
+        this.cajaService.checkActiveCaja().subscribe({
+          next: (hasActive) => {
+            if (hasActive) {
+              this.router.navigate(['/dashboard']);
+            } else {
+              this.router.navigate(['/caja'], { queryParams: { forceOpen: 'true' } });
+            }
+          },
+          error: (err) => {
+            console.error('Error al validar caja tras login:', err);
+            // Ante cualquier fallo del servicio de caja, redirigir a dashboard por seguridad
+            this.router.navigate(['/dashboard']);
+          }
+        });
       },
       error: (err) => {
         this.isLoading = false;

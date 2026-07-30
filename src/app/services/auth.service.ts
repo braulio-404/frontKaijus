@@ -14,6 +14,7 @@ export interface AuthResponse {
     email: string;
     nombre: string;
     apellido: string;
+    rol?: string;
   };
 }
 
@@ -54,6 +55,11 @@ export class AuthService {
   getUser(): any {
     const userStr = localStorage.getItem('user');
     return userStr ? JSON.parse(userStr) : null;
+  }
+
+  isSuperAdmin(): boolean {
+    const user = this.getUser();
+    return user && user.rol === 'superadmin';
   }
 
   isLoggedIn(): boolean {

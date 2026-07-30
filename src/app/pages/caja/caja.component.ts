@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { CajaService, Caja, CreateCajaDto, UpdateCajaBalanceDto } from '../../services/caja.service';
 import { AuthService } from '../../services/auth.service';
 
@@ -19,6 +20,7 @@ export class CajaComponent implements OnInit {
   // Control de modales
   showCreateModal = false;
   showMovementModal = false;
+  showCloseModal = false;
 
   // Estado del formulario de Apertura de Caja
   newCaja: CreateCajaDto = {
@@ -36,11 +38,19 @@ export class CajaComponent implements OnInit {
     comentario: ''
   };
 
+  // Estado del formulario de Cierre/Cuadre
+  closeCajaForm = {
+    realEfectivo: 0,
+    realTransferencia: 0,
+    comentario: ''
+  };
+
   errorMessage = '';
 
   constructor(
     private cajaService: CajaService,
     private authService: AuthService,
+    private route: ActivatedRoute,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -49,7 +59,34 @@ export class CajaComponent implements OnInit {
     if (this.currentUser) {
       this.newCaja.usuario = this.currentUser.nombre || this.currentUser.username;
     }
-    this.loadData();
+    
+    // Cargar cajas primero
+    this.cajaService.getCajas().subscribe({
+      next: (res) => {
+        if (res.ok) {
+          this.cajas = res.cajas;
+          if (this.cajas.length > 0) {
+            this.selectedCaja = this.cajas[0];
+          }
+        }
+        
+        // Revisar si se debe forzar apertura de caja
+        this.route.queryParams.subscribe(params => {
+          if (params['forceOpen'] === 'true') {
+            this.cajaService.checkActiveCaja().subscribe(hasActive => {
+              if (!hasActive) {
+                this.openCreateModal();
+              }
+            });
+          }
+        });
+        
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Error al cargar cajas', err);
+      }
+    });
   }
 
   loadData() {
@@ -70,6 +107,8 @@ export class CajaComponent implements OnInit {
               }
             }
           }
+          // Refrescar estado global en el servicio
+          this.cajaService.checkActiveCaja().subscribe();
         }
         this.cdr.detectChanges();
       },
@@ -82,6 +121,7 @@ export class CajaComponent implements OnInit {
   selectCaja(caja: Caja) {
     this.selectedCaja = caja;
     this.showMovementModal = false;
+    this.showCloseModal = false;
     this.cdr.detectChanges();
   }
 
@@ -117,6 +157,23 @@ export class CajaComponent implements OnInit {
 
   closeMovementModal() {
     this.showMovementModal = false;
+    this.cdr.detectChanges();
+  }
+
+  openCloseCajaModal() {
+    if (!this.selectedCaja) return;
+    this.closeCajaForm = {
+      realEfectivo: this.selectedCaja.montoEfectivo,
+      realTransferencia: this.selectedCaja.montoTransferencia,
+      comentario: ''
+    };
+    this.errorMessage = '';
+    this.showCloseModal = true;
+    this.cdr.detectChanges();
+  }
+
+  closeCloseModal() {
+    this.showCloseModal = false;
     this.cdr.detectChanges();
   }
 
@@ -168,6 +225,62 @@ export class CajaComponent implements OnInit {
         console.error(err);
       }
     });
+  }
+
+  onSubmitClose() {
+    if (!this.selectedCaja) return;
+
+    const expectedEfectivo = this.selectedCaja.montoEfectivo;
+    const expectedTransferencia = this.selectedCaja.montoTransferencia;
+
+    const diffEfectivo = this.closeCajaForm.realEfectivo - expectedEfectivo;
+    const diffTransferencia = this.closeCajaForm.realTransferencia - expectedTransferencia;
+
+    const userDisplay = this.currentUser ? (this.currentUser.nombre || this.currentUser.username) : 'Usuario';
+    const formatMoney = (val: number) => (val >= 0 ? '+' : '') + val.toLocaleString('es-CL');
+
+    const closureComment = `[CIERRE] Caja Cerrada por ${userDisplay}.
+- Efectivo Real: $${this.closeCajaForm.realEfectivo.toLocaleString('es-CL')} (Diferencia: $${formatMoney(diffEfectivo)})
+- Transferencia Real: $${this.closeCajaForm.realTransferencia.toLocaleString('es-CL')} (Diferencia: $${formatMoney(diffTransferencia)})
+- Observaciones: ${this.closeCajaForm.comentario || 'Ninguna'}`;
+
+    // Enviamos monto 0 (ajustando la regla @Min(0) en el backend) para que el balance en caja no se altere al cerrar.
+    this.cajaService.registrarMovimiento(this.selectedCaja.id, {
+      tipoMovimiento: 'egreso',
+      medio: 'efectivo',
+      monto: 0,
+      comentario: closureComment
+    }).subscribe({
+      next: (res) => {
+        if (res.ok) {
+          this.showCloseModal = false;
+          this.selectedCaja = res.caja;
+          this.loadData();
+        } else {
+          this.errorMessage = res.message || 'Error al cerrar la caja';
+        }
+      },
+      error: (err) => {
+        this.errorMessage = err.error?.message || 'Error en el servidor al cerrar la caja.';
+        console.error(err);
+      }
+    });
+  }
+
+  isActiveCaja(caja: Caja): boolean {
+    if (!caja) return false;
+    const today = new Date();
+    const cajaDate = new Date(caja.fecha);
+    const isToday = cajaDate.getFullYear() === today.getFullYear() &&
+                    cajaDate.getMonth() === today.getMonth() &&
+                    cajaDate.getDate() === today.getDate();
+    const isClosed = caja.comentarios && caja.comentarios.includes('[CIERRE]');
+    return isToday && !isClosed;
+  }
+
+  isClosedCaja(caja: Caja): boolean {
+    if (!caja) return false;
+    return !!(caja.comentarios && caja.comentarios.includes('[CIERRE]'));
   }
 
   getCommentsList(comments: string): string[] {

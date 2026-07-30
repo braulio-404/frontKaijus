@@ -12,6 +12,7 @@ export interface Usuario {
   username: string;
   password?: string;
   estado: boolean;
+  rol?: string;
 }
 
 import { map } from 'rxjs/operators';

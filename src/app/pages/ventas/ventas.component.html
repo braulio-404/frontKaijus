@@ -12,7 +12,13 @@
     <div class="search-header">
       <div class="search-bar">
         <span class="icon">🔍</span>
-        <input type="text" class="form-control" placeholder="Buscar producto por nombre o SKU..." [(ngModel)]="searchTerm" (input)="filterProducts()">
+        <input type="text" class="form-control" placeholder="Buscar producto por nombre..." [(ngModel)]="searchTerm" (input)="filterProducts()">
+      </div>
+      <div class="category-filter" style="min-width: 180px;">
+        <select class="form-control" [(ngModel)]="selectedCategory" (change)="filterProducts()">
+          <option value="">Todas las Categorías</option>
+          <option *ngFor="let cat of categorias" [value]="cat.nombre">{{ cat.nombre }}</option>
+        </select>
       </div>
       <a routerLink="/productos/new" class="btn btn-outline" title="Si el producto no existe, regístralo aquí">+ Crear Producto</a>
     </div>
@@ -30,7 +36,7 @@
       </div>
       
       <div *ngIf="filteredProductos.length === 0" class="no-results text-muted">
-        No se encontraron productos con "{{ searchTerm }}". <br>
+        No se encontraron productos con los filtros aplicados. <br>
         <a routerLink="/productos/new" class="text-accent">Haz clic aquí para crearlo.</a>
       </div>
     </div>
@@ -83,7 +89,12 @@
         </select>
       </div>
 
-      <button class="btn btn-primary full-width mt-4" [disabled]="cart.length === 0" (click)="checkout()">Confirmar Venta</button>
+      <!-- Advertencia de caja cerrada -->
+      <div *ngIf="!hasActiveCaja" class="alert-box alert-danger mt-4" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; padding: 0.75rem 1rem; color: #f87171; font-size: 0.9rem; line-height: 1.4;">
+        ⚠️ Debe realizar la apertura de caja para el día de hoy antes de realizar ventas.
+      </div>
+
+      <button class="btn btn-primary full-width mt-4" [disabled]="cart.length === 0 || !hasActiveCaja" (click)="checkout()">Confirmar Venta</button>
     </div>
   </div>
 </div>

@@ -3,6 +3,7 @@ import { RouterLink, ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/confirm-modal.component';
 import { UsuariosService, Usuario } from '../../../services/usuarios.service';
+import { AuthService } from '../../../services/auth.service';
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -24,17 +25,24 @@ export class UsuarioFormComponent implements OnInit {
     email: '',
     username: '',
     password: '',
-    estado: true
+    estado: true,
+    rol: 'ventas'
   };
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private usuariosService: UsuariosService,
+    private authService: AuthService,
     private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
+    if (!this.authService.isSuperAdmin()) {
+      this.router.navigate(['/dashboard']);
+      return;
+    }
+
     this.route.params.subscribe(params => {
       const id = params['id'];
       if (id) {
@@ -66,13 +74,21 @@ export class UsuarioFormComponent implements OnInit {
   executeSave() {
     this.showConfirmModal = false;
     
-    // Omitir la propiedad 'id' del payload para evitar errores de validación en NestJS (ej. "property id should not exist")
-    const { id, ...payload } = this.user;
+    const payload: any = {
+      nombre: this.user.nombre,
+      apellido: this.user.apellido,
+      email: this.user.email,
+      username: this.user.username,
+      telefono: this.user.telefono,
+      estado: this.user.estado,
+      rol: this.user.rol
+    };
+
+    if (this.user.password && this.user.password.trim() !== '') {
+      payload.password = this.user.password;
+    }
 
     if (this.isEdit && this.userId) {
-      if (!payload.password) {
-        delete payload.password; // No sobrescribir la contraseña si está vacía al editar
-      }
       this.usuariosService.updateUsuario(this.userId, payload).subscribe(() => {
         this.router.navigate(['/usuarios']);
       });

@@ -3,11 +3,13 @@ import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ProductosService, Producto } from '../../services/productos.service';
 import { ConfirmModalComponent } from '../../shared/components/confirm-modal/confirm-modal.component';
+import { AuthService } from '../../services/auth.service';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-productos',
   standalone: true,
-  imports: [RouterLink, CommonModule, ConfirmModalComponent],
+  imports: [RouterLink, CommonModule, ConfirmModalComponent, FormsModule],
   templateUrl: './productos.component.html',
   styleUrl: './productos.component.css'
 })
@@ -20,8 +22,13 @@ export class ProductosComponent implements OnInit {
 
   constructor(
     private productosService: ProductosService,
+    private authService: AuthService,
     private cdr: ChangeDetectorRef // Para forzar la detección de cambios en la tabla
   ) { }
+
+  get isSuperAdmin(): boolean {
+    return this.authService.isSuperAdmin();
+  }
 
   ngOnInit(): void {
     this.getProducts();
@@ -30,7 +37,7 @@ export class ProductosComponent implements OnInit {
   getProducts() {
     this.productosService.getProductos().subscribe({
       next: (data) => {
-        this.productos = data;
+        this.productos = data.map(p => ({ ...p, tempAdjustQty: 1 }));
         this.productosFiltrados = [...this.productos];
         this.cdr.detectChanges(); // Forzamos la actualización de la tabla
       },
@@ -85,5 +92,26 @@ export class ProductosComponent implements OnInit {
   cancelDelete() {
     this.showDeleteModal = false;
     this.itemToDelete = null;
+  }
+
+  adjustStock(producto: Producto, tipo: 'sumar' | 'restar') {
+    const qty = producto.tempAdjustQty || 1;
+    if (qty <= 0) {
+      alert('Por favor ingrese una cantidad mayor a 0');
+      return;
+    }
+
+    this.productosService.adjustStock(producto.id, qty, tipo).subscribe({
+      next: (res) => {
+        producto.stock = res.stock;
+        producto.tempAdjustQty = 1;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Error al ajustar el stock', err);
+        const errMsg = err?.error?.message || 'Error al ajustar el stock';
+        alert(Array.isArray(errMsg) ? errMsg.join('\n') : errMsg);
+      }
+    });
   }
 }
